@@ -8,7 +8,7 @@ from typing import Any
 from flask import url_for
 from werkzeug.datastructures import ImmutableMultiDict
 
-from decksite.data import competition, deck, match, person, query
+from decksite.data import competition, deck, match, person, query, season
 from decksite.database import db
 from decksite.form import DecklistForm, Form
 from magic import card, seasons
@@ -348,7 +348,8 @@ def retire_deck(d: Deck) -> None:
     redis.clear(f'decksite:deck:{d.id}')
 
 def random_legal_deck() -> Deck | None:
-    where = f'd.reviewed AND d.created_date > (SELECT start_date FROM season WHERE number = {seasons.current_season_num()})'
+    start_date = dtutil.dt2ts(season.current_season().start_date)
+    where = f'd.reviewed AND d.created_date >= {start_date}'
     having = f'(d.competition_id NOT IN ({active_competition_id_query()}) OR SUM(cache.wins + cache.draws + cache.losses) >= 5)'
     ds = deck.load_decks(where=where, having=having, order_by='RAND()', limit='LIMIT 1')
     try:

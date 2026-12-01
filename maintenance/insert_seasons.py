@@ -6,15 +6,32 @@ from shared.pd_exception import DoesNotExistException
 DAILY = True
 
 def run() -> None:
-    existing = list(map(lambda s: s['number'], db().select('SELECT `number` FROM `season`;')))
-    for season, setcode in enumerate(seasons.SEASONS, start=1):
-        if season not in existing:
-            try:
-                info = seasons.get_set_info(setcode)
-            except DoesNotExistException as e:
-                print(f'Unable to get info for set with code `{setcode}` as it does not exist in rotatation data. Not inserting. {e}')
-                continue
-            if info.enter_date_dt < dtutil.now():
-                print(f'Inserting {setcode} into season table.')
-                season_start = info.enter_date_dt + seasons.rotation_offset(info.code)
-                db().execute('INSERT INTO season (`number`, code, start_date) VALUES (%s, %s, %s);', [season, setcode, dtutil.dt2ts(season_start)])
+    connection = db()
+    now = dtutil.now()
+    now_ts = dtutil.dt2ts(now)
+    existing = {row['number']: row['start_date'] for row in connection.select('SELECT `number`, start_date FROM season')}
+    for number, setcode in enumerate(seasons.SEASONS, start=1):
+        stored_start = existing.get(number)
+        # Published cutoffs have decks assigned to them and require an explicit data repair.
+        if stored_start is not None and stored_start <= now_ts:
+            continue
+        try:
+            info = seasons.get_set_info(setcode)
+        except DoesNotExistException as e:
+            print(f'Unable to find rotation data for {setcode}: {e}')
+            continue
+        season_start = dtutil.dt2ts(info.enter_date_dt + seasons.rotation_offset(info.code))
+        if number not in existing and info.enter_date_dt <= now:
+            print(f'Inserting {setcode} into season table.')
+            connection.execute('INSERT INTO season (`number`, code, start_date) VALUES (%s, %s, %s)', [number, setcode, season_start])
+        elif number in existing and season_start != stored_start:
+            print(f'Updating the scheduled start for {setcode}.')
+            connection.execute(
+                '''
+                UPDATE season
+                SET start_date = %s
+                WHERE `number` = %s AND start_date <=> %s
+                    AND (start_date IS NULL OR start_date > UNIX_TIMESTAMP())
+                ''',
+                [season_start, number, stored_start],
+            )

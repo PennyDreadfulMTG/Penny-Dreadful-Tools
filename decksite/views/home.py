@@ -2,6 +2,7 @@ from flask import url_for
 from flask_babel import format_decimal, gettext
 
 from decksite.data.archetype import WINDOW_DAYS, Archetype
+from decksite.data.season import current_season, next_season_start
 from decksite.view import View
 from magic import rotation, seasons, tournaments
 from magic.models import Card, Deck
@@ -112,8 +113,8 @@ class Home(View):
         self.movers_and_shakers_window = gettext('Last %(days)d days', days=WINDOW_DAYS)
 
     def setup_rotation(self) -> None:
-        self.season_start_friendly = friendly_time.friendly_date(seasons.last_rotation())
-        self.season_end_friendly = friendly_time.friendly_date(seasons.next_rotation())
+        self.season_start_friendly = friendly_time.friendly_date(current_season().start_date)
+        self.season_end_friendly = friendly_time.friendly_date(next_season_start() or seasons.next_rotation())
         self.season_start_display = self.season_start_friendly.display
         self.season_end_display = self.season_end_friendly.display
         self.scryfall_url = 'https://scryfall.com/search?q=f%3Apd'

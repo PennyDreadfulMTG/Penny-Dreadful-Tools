@@ -10,6 +10,7 @@ from decksite import prepare
 from decksite.data import person as ps
 from decksite.data.achievements import Achievement
 from decksite.data.archetype import Archetype
+from decksite.data.season import current_season
 from decksite.view import View
 from magic import oracle, seasons
 
@@ -60,7 +61,7 @@ class Person(View):
             },
         ]
         self.add_note_url = url_for('post_player_note')
-        self.matches_url = url_for('.person_matches', person_id=person.id, season_id=None if season_id == seasons.current_season_num() else season_id)
+        self.matches_url = url_for('.person_matches', person_id=person.id, season_id=None if season_id == current_season().id else season_id)
         self.is_person_page = True
         self.trailblazer_cards = oracle.load_cards(trailblazer_card_seasons)
         for card in self.trailblazer_cards:
@@ -93,8 +94,6 @@ class Person(View):
         self.seasons_grid_columns = math.ceil(math.sqrt(total_seasons))  # Lay the seasons out in a square.
         for i, setcode in enumerate([s.get('code') for s in all_seasons]):
             season_id = total_seasons - i
-            if season_id > seasons.current_season_num():
-                continue
             active = season_id in seasons_active
             if setcode:
                 class_name = f'ss-{setcode.lower()} season-icon' + ('' if active else ' inactive')

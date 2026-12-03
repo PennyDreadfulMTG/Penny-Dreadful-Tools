@@ -3,9 +3,9 @@ from unittest.mock import Mock, patch
 from flask import g
 
 from decksite import build_menu, view
+from decksite.data.season import current_season
 from decksite.main import APP
 from decksite.views.person_achievements import PersonAchievements
-from magic import seasons
 from shared.container import Container
 from shared_web import template
 from shared_web.base_view import BaseView
@@ -37,7 +37,7 @@ def test_person_achievements_prepare_active_runs() -> None:
 def test_seasonized_url_for_app() -> None:
     with APP.test_request_context('/decks/'):
         assert view.seasonized_url(1) == '/seasons/1/decks/'
-        assert view.seasonized_url(seasons.current_season_num()) == '/decks/'
+        assert view.seasonized_url(current_season().id) == '/decks/'
 
 
 def test_font_url_cache_busts_regenerated_font() -> None:
@@ -47,12 +47,12 @@ def test_font_url_cache_busts_regenerated_font() -> None:
 def test_seasonized_url_for_seasons() -> None:
     with APP.test_request_context('/seasons/2/decks/'):
         assert view.seasonized_url(1) == '/seasons/1/decks/'
-        assert view.seasonized_url(seasons.current_season_num()) == '/decks/'
+        assert view.seasonized_url(current_season().id) == '/decks/'
 
 def test_seasonized_url_simple() -> None:
     with APP.test_request_context('/tournaments/'):
         assert view.seasonized_url(1) == '/tournaments/'
-        assert view.seasonized_url(seasons.current_season_num()) == '/tournaments/'
+        assert view.seasonized_url(current_season().id) == '/tournaments/'
 
 def test_intro_deck_links() -> None:
     with APP.test_request_context('/'):

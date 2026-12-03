@@ -16,10 +16,9 @@ APP.logger.setLevel(logging.WARN)
 SEASONS = Blueprint('seasons', __name__, url_prefix='/seasons/<season_id>')
 
 def get_season_id() -> int:
-    season_id = g.get('season_id', seasons.current_season_num())
-    if season_id == 'all':
-        return 0
-    return season_id
+    if 'season_id' not in g:
+        return season.current_season().id
+    return 0 if g.season_id == 'all' else g.season_id
 
 @SEASONS.url_defaults
 def add_season_id(_endpoint: str, values: dict[str, Any]) -> None:
@@ -104,4 +103,5 @@ with APP.app_context():
 with APP.app_context():
     from decksite.controllers import admin  # noqa: I001
     from .data import deck  # noqa: F401
+    from .data import season
 APP.config['menu'] = build_menu

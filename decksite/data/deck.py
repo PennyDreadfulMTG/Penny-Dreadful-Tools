@@ -7,7 +7,7 @@ from decksite import deck_name
 from decksite.data import playability, query, season
 from decksite.data.top import Top
 from decksite.database import db
-from magic import decklist, legality, mana, oracle, seasons
+from magic import decklist, legality, mana, oracle
 from magic.colors import find_colors
 from magic.models import CardRef, Deck
 from shared import dtutil, guarantee, logger
@@ -32,7 +32,7 @@ def latest_decks(season_id: str | int | None = None) -> list[Deck]:
     return load_decks(where='d.created_date > UNIX_TIMESTAMP(NOW() - INTERVAL 30 DAY)', limit='LIMIT 500', season_id=season_id)
 
 def recent_decks_for_person(person_id: int) -> list[Deck]:
-    return load_decks(where=f'd.person_id = {sqlescape(person_id)}', order_by='active_date DESC', limit='LIMIT 10', season_id=seasons.current_season_num())
+    return load_decks(where=f'd.person_id = {sqlescape(person_id)}', order_by='active_date DESC', limit='LIMIT 10', season_id=season.current_season().id)
 
 def load_deck(deck_id: int) -> Deck:
     return guarantee.exactly_one(load_decks(f'd.id = {sqlescape(deck_id)}'))

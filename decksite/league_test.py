@@ -79,7 +79,7 @@ def test_determine_league_name() -> None:
 
 @pytest.mark.parametrize('decks', [[Deck({})], []])
 def test_random_legal_deck(monkeypatch: pytest.MonkeyPatch, decks: list[Deck]) -> None:
-    monkeypatch.setattr(league.seasons, 'current_season_num', lambda: 42)
+    monkeypatch.setattr(league.season, 'current_season', lambda: league.season.Season(42, dtutil.now()))
     monkeypatch.setattr(league, 'active_competition_id_query', lambda: '1, 2')
     monkeypatch.setattr(league.deck, 'load_decks', lambda **kwargs: decks)
 

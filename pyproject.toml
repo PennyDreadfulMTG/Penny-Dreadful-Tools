@@ -48,7 +48,7 @@ dependencies = [
     "Flask-SQLAlchemy",
     "Markdown==3.11.4",
     "Pillow",
-    "PyGithub==2.10.0",
+    "PyGithub==2.11.0",
     "SQLAlchemy>=2.1.9",
     "SQLAlchemy-Utils>=0.43.0",
     "Whoosh==2.7.4",

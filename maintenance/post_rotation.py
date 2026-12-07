@@ -1,10 +1,11 @@
 import asyncio
 
 from decksite import league
-from decksite.data import playability
-from magic import multiverse
+from decksite.data import playability, season
+from magic import multiverse, seasons
 from shared import dtutil
 from shared import redis_wrapper as redis
+from shared.pd_exception import InvalidDataException
 
 from . import insert_seasons
 
@@ -21,6 +22,14 @@ def ad_hoc() -> None:
     event_loop.run_until_complete(multiverse.set_legal_cards_async())  # PD current list
     event_loop.run_until_complete(multiverse.update_pd_legality_async())  # PD previous lists
     insert_seasons.run()  # Make sure Season table is up to date
+    current = season.current_season()
+    scheduled_id = seasons.current_season_num()
+    scheduled_start = seasons.last_rotation()
+    if (current.id, current.start_date) != (scheduled_id, scheduled_start):
+        raise InvalidDataException(
+            f'Cannot reopen the league: database season {current.id} starts at {current.start_date}, '
+            f'but the rotation schedule has season {scheduled_id} starting at {scheduled_start}.'
+        )
     multiverse.rebuild_cache()
     playability.preaggregate_legal_cards()  # Make unplayed cards available on /rotation/changes immediately.
     if redis.REDIS:  # Clear the redis cache

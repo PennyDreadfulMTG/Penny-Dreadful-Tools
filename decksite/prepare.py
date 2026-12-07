@@ -7,6 +7,7 @@ from flask import g, session, url_for
 from decksite.data import archetype
 from decksite.data.archetype import Archetype
 from decksite.data.models.person import Person
+from decksite.data.season import current_season
 from decksite.deck_type import DeckType
 from magic import fetcher, oracle, seasons
 from magic.colors import find_colors
@@ -89,7 +90,7 @@ def url_for_card_name(name: str, tournament_only: bool = False, season_id: int |
     if g.get('url_cache') is None:
         g.url_cache = {}
     if g.url_cache.get('card_page') is None:
-        if season_id is None or season_id == seasons.current_season_num():
+        if season_id is None or season_id == current_season().id:
             g.url_cache['card_page'] = url_for('.card', name='--cardname--', deck_type=DeckType.TOURNAMENT.value if tournament_only else None)
         else:
             g.url_cache['card_page'] = url_for('seasons.card', name='--cardname--', deck_type=DeckType.TOURNAMENT.value if tournament_only else None, season_id=season_id)

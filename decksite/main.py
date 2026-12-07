@@ -14,9 +14,10 @@ from decksite.data import card as cs
 from decksite.data import deck as ds
 from decksite.data import match as ms
 from decksite.data import news as ns
+from decksite.data.season import current_season
 from decksite.views import Home
 from magic import card as mc
-from magic import image_fetcher, oracle, seasons
+from magic import image_fetcher, oracle
 from shared import fetch_tools, logger, perf
 from shared.pd_exception import TooFewItemsException
 
@@ -108,7 +109,7 @@ def before_request() -> wrappers.Response | None:
     auth.check_perms()
     if not request.path.endswith('/'):
         return None  # Let flask do the redirect-routes-not-ending-in-slashes thing before we interfere with routing. Avoids #8277.
-    if request.path.startswith('/seasons') and len(request.path) > len('/seasons/') and get_season_id() >= seasons.current_season_num():
+    if request.path.startswith('/seasons') and len(request.path) > len('/seasons/') and get_season_id() >= current_season().id:
         return redirect(re.sub('/seasons/[^/]*', '', request.path))
     if request.path.startswith('/seasons/0'):
         return redirect(request.path.replace('/seasons/0', '/seasons/all'))

@@ -9,6 +9,7 @@ from werkzeug.routing import BuildError
 from decksite import get_season_id, prepare
 from decksite.data import competition
 from decksite.data.clauses import DEFAULT_GRID_PAGE_SIZE, DEFAULT_LIVE_TABLE_PAGE_SIZE
+from decksite.data.season import current_season
 from decksite.deck_type import DeckType
 from magic import card_price, legality, seasons, tournaments
 from magic.models import Deck
@@ -78,7 +79,7 @@ class View(BaseView):
     def all_seasons(self) -> list[SeasonInfoDescription]:
         seasonlist: list[SeasonInfoDescription] = []
         num = 1
-        current_code = seasons.current_season_code()
+        current_code = seasons.season_code(current_season().id)
         for code in seasons.SEASONS:
             seasonlist.append({
                 'name': seasons.season_name(num),
@@ -140,7 +141,7 @@ class View(BaseView):
         if not page_title:
             return 'pennydreadfulmagic.com'
         page_title = text.replace_emoji_with_text(page_title)
-        if get_season_id() == seasons.current_season_num():
+        if get_season_id() == current_season().id:
             season = ''
         elif get_season_id() == 0:
             season = ' - All Time'
@@ -152,7 +153,7 @@ class View(BaseView):
     def notice_html(self) -> str:
         now = dtutil.now(dtutil.GATHERLING_TZ)
         if now > tournaments.pd500_date():
-            cs = competition.load_competitions("ct.name = 'Gatherling' AND c.name LIKE '%%Penny Dreadful 500%%'", season_id=seasons.current_season_num(), should_load_decks=True)
+            cs = competition.load_competitions("ct.name = 'Gatherling' AND c.name LIKE '%%Penny Dreadful 500%%'", season_id=current_season().id, should_load_decks=True)
             if len(cs) != 1 or not cs[0].decks or cs[0].decks[0].finish != 1:
                 logger.warning('Wanted to display the PD500 winner but could not because of unexpected data')
                 return ''
@@ -331,7 +332,7 @@ def seasonized_url(season_id: int | str) -> str:
         args = request.view_args.copy()
     else:
         args = {}
-    if season_id == seasons.current_season_num():
+    if season_id == current_season().id:
         args.pop('season_id', None)
         endpoint = cast(str, request.endpoint).replace('seasons.', '')
     else:

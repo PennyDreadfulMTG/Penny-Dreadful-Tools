@@ -17,6 +17,7 @@ from decksite.data import rotation as rot
 from decksite.data import rule as rs
 from decksite.data.achievements import Achievement
 from decksite.data.clauses import DEFAULT_GRID_PAGE_SIZE, DEFAULT_LIVE_TABLE_PAGE_SIZE
+from decksite.data.season import current_season
 from decksite.prepare import prepare_archetypes_for_api, prepare_cards, prepare_decks, prepare_leaderboard, prepare_matches, prepare_people
 from decksite.views import DeckEmbed
 from magic import database as magic_database
@@ -586,14 +587,14 @@ class League(Resource):
 @APP.api.route('/seasoncodes/')
 class SeasonCodes(Resource):
     def get(self) -> list[str]:
-        return seasons.SEASONS[:seasons.current_season_num()]
+        return seasons.SEASONS[:current_season().id]
 
 @APP.route('/api/person/<person>')
 @APP.route('/api/person/<person>/')
 @fill_args('season_id')
 def person_api(person: str, season_id: int = -1) -> Response:
     if season_id == -1:
-        season_id = seasons.current_season_num()
+        season_id = current_season().id
     try:
         p = ps.load_person_by_discord_id_or_username(person, season_id)
         p.decks_url = url_for('person_decks_api', person=person, season_id=season_id)

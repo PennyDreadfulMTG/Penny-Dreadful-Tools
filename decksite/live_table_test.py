@@ -17,10 +17,27 @@ import pytest
 from bs4 import BeautifulSoup
 from flask.testing import FlaskClient
 
+from decksite.data.season import current_season
 from decksite.main import APP
+from magic import seasons
 from shared.container import Container
 
 DATAMANAGER_JSX = Path('shared_web/static/js/datamanager.jsx')
+
+@pytest.mark.usefixtures('seeded_db')
+def test_default_pages_use_the_stored_season_during_rotation(monkeypatch: pytest.MonkeyPatch) -> None:
+    active_id = current_season().id
+    monkeypatch.setattr(seasons, 'current_season_num', lambda: active_id + 1)
+    headers = {'Cache-Control': 'no-cache'}
+    with APP.test_client() as client:
+        home = client.get('/', headers=headers)
+        assert home.status_code == 200
+        assert b'Latest Decks' in home.data
+
+        meta = client.get('/metagame/', headers=headers)
+        assert meta.status_code == 200
+        assert f'data-season-id="{active_id}"'.encode() in meta.data
+        assert client.get(f'/seasons/{active_id}/metagame/').location == '/metagame/'
 
 
 @dataclass

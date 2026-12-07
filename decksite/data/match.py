@@ -3,9 +3,8 @@ from collections.abc import Sequence
 
 from flask import g, url_for
 
-from decksite.data import deck, elo, query
+from decksite.data import deck, elo, query, season
 from decksite.database import db
-from magic import seasons
 from magic.models import Deck
 from shared import dtutil, guarantee
 from shared import redis_wrapper as redis
@@ -127,7 +126,7 @@ def setup_matches(show_active_deck_names: bool, matches: Sequence[Container]) ->
             m.opponent_deck_name = '(Active League Run)'
 
 def stats() -> dict[str, int]:
-    season_start = dtutil.dt2ts(seasons.last_rotation())
+    season_start = dtutil.dt2ts(season.current_season().start_date)
     matches_sql = """
         SELECT
             SUM(CASE WHEN FROM_UNIXTIME(`date`) >= NOW() - INTERVAL 1 DAY THEN 1 ELSE 0 END) AS num_matches_today,

@@ -1,29 +1,46 @@
 import datetime
+from typing import NamedTuple, cast
+
+from flask import g, has_request_context
 
 from decksite.data import preaggregation, query
 from decksite.database import db
 from shared import dtutil
-from shared.container import Container
 from shared.database import sqlescape
 from shared.decorators import empty_dict, retry_after_calling
 from shared.pd_exception import InvalidDataException
 
-SEASONS: list[Container] = []
+
+class Season(NamedTuple):
+    id: int
+    start_date: datetime.datetime
 
 def get_season_id(dt: datetime.datetime) -> int:
-    if len(SEASONS) == 0:
-        init_seasons()
-    if dt < SEASONS[0].start_date:
-        raise InvalidDataException("Can't get a season from {dt} because it is before PD began")
-    for s in SEASONS:
-        if s.start_date > dt:
-            return s.id - 1
-    return SEASONS[-1].id
+    return _season_at(dt).id
 
-def init_seasons() -> None:
-    sql = 'SELECT id, start_date FROM season ORDER BY start_date'
-    for r in db().select(sql):
-        SEASONS.append(Container({'id': r['id'], 'start_date': dtutil.ts2dt(r['start_date'])}))
+def _season_at(dt: datetime.datetime) -> Season:
+    rows = db().select(
+        'SELECT id, start_date FROM season WHERE start_date <= %s ORDER BY start_date DESC LIMIT 1',
+        [dtutil.dt2ts(dt.replace(microsecond=0))],
+    )
+    if not rows:
+        raise InvalidDataException(f"Can't get a season from {dt} because it is before PD began")
+    row = rows[0]
+    return Season(cast(int, row['id']), dtutil.ts2dt(cast(int, row['start_date'])))
+
+def current_season() -> Season:
+    if not has_request_context():  # type: ignore[no-untyped-call]
+        return _season_at(dtutil.now())
+    if 'current_decksite_season' not in g:
+        g.current_decksite_season = _season_at(dtutil.now())
+    return cast(Season, g.current_decksite_season)
+
+def next_season_start() -> datetime.datetime | None:
+    start_date = db().value(
+        'SELECT MIN(start_date) FROM season WHERE start_date > %s',
+        [dtutil.dt2ts(current_season().start_date)],
+    )
+    return dtutil.ts2dt(start_date) if start_date is not None else None
 
 def preaggregate() -> None:
     preaggregate_season_stats()

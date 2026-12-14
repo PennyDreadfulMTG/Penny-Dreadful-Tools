@@ -89,7 +89,7 @@ dev = [
     "brotli",
     "ruff==0.17.7",
     "mypy-extensions",
-    "playwright==1.65.3",
+    "playwright==1.66.0",
 ]
 
 [tool.ruff]

@@ -5,19 +5,19 @@ queue_rules:
       - "#review-requested=0"
       - "#changes-requested-reviews-by=0"
       - "#commented-reviews-by=0"
-      - status-success=mypy
-      - status-success=lint
-      - status-success=test
-      - status-success=jslint
-      - status-success=browser
+      - check-success=mypy
+      - check-success=lint
+      - check-success=test
+      - check-success=jslint
+      - check-success=browser
       - base=master
     merge_conditions:
       # Conditions to get out of the queue (= merged)
-      - status-success=mypy
-      - status-success=lint
-      - status-success=test
-      - status-success=jslint
-      - status-success=browser
+      - check-success=mypy
+      - check-success=lint
+      - check-success=test
+      - check-success=jslint
+      - check-success=browser
     merge_method: rebase
   - name: trusted
     queue_conditions:
@@ -26,29 +26,29 @@ queue_rules:
     merge_conditions:
       # Conditions to get out of the queue (= merged)
       - author=@PennyDreadfulMTG/automerge
-      - status-success=mypy
-      - status-success=lint
-      - status-success=test
-      - status-success=jslint
-      - status-success=browser
+      - check-success=mypy
+      - check-success=lint
+      - check-success=test
+      - check-success=jslint
+      - check-success=browser
     merge_method: merge
   - name: default
     merge_conditions:
       # Conditions to get out of the queue (= merged)
-      - status-success=mypy
-      - status-success=lint
-      - status-success=test
-      - status-success=jslint
-      - status-success=browser
+      - check-success=mypy
+      - check-success=lint
+      - check-success=test
+      - check-success=jslint
+      - check-success=browser
 
 pull_request_rules:
   - name: automatic merge dependency updates
     conditions:
-      - status-success=mypy
-      - status-success=lint
-      - status-success=test
-      - status-success=jslint
-      - status-success=browser
+      - check-success=mypy
+      - check-success=lint
+      - check-success=test
+      - check-success=jslint
+      - check-success=browser
       - author~=(pyup-bot|dependabot)
       - -files~=^(!?.github/workflows/)
     actions:
@@ -68,11 +68,11 @@ priority_rules:
       - "#review-requested=0"
       - "#changes-requested-reviews-by=0"
       - "#commented-reviews-by=0"
-      - status-success=mypy
-      - status-success=lint
-      - status-success=test
-      - status-success=jslint
-      - status-success=browser
+      - check-success=mypy
+      - check-success=lint
+      - check-success=test
+      - check-success=jslint
+      - check-success=browser
     priority: 2500
     allow_checks_interruption: true
   - name: priority for queue `trusted`

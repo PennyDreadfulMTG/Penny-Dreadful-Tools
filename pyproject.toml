@@ -46,7 +46,7 @@ dependencies = [
     "Flask-Migrate",
     "Flask-Session==0.8.0",
     "Flask-SQLAlchemy",
-    "Markdown==3.11.4",
+    "Markdown==3.11.5",
     "Pillow",
     "PyGithub==2.11.0",
     "SQLAlchemy>=2.1.10",

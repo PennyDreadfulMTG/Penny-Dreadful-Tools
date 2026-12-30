@@ -9,7 +9,7 @@ dependencies = [
     "better-profanity",
     "cachelib==0.17.2",
     "click==8.5.1",
-    "coverage==7.18.0",
+    "coverage==7.18.1",
     "feedparser==6.0.14",
     "flask-restx",
     "ftfy==6.3.1",
